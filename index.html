@@ -79,7 +79,8 @@ button.auto:not(.on):hover{color:var(--ink);border-color:var(--ink)}
 .icon{width:40px;height:40px;min-height:0;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer;display:inline-grid;place-items:center}
 .icon:hover{color:var(--ink);border-color:var(--edge)}
 .icon svg{width:18px;height:18px}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.vh{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;opacity:0}
+.btn,.drop{position:relative}
 .note{font-size:14px;line-height:1.5;color:var(--muted);margin:10px 0 0}
 .imgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px}
 .paper .acct{border:1px solid #101418;border-top:0;padding:6px;font-size:13px}
@@ -784,6 +785,9 @@ bindVal('#o_from', v => { st.dFrom = v; seedTripDates(); });
 bindVal('#o_to', v => { st.dTo = v; seedTripDates(); });
 $('#o_purpose').addEventListener('change', e => { const v = e.target.value.trim(); if (!v) return; profile.purposes = [v, ...profile.purposes.filter(x => x !== v)].slice(0, 6); update(); });
 document.addEventListener('input', () => { touched = true; }, true);
+// the page scrolls inside its columns; if the browser moves the window itself (for example to show a
+// focused field after a file dialog closes), put it back, or the content would slide off screen
+window.addEventListener('scroll', () => { if (window.scrollX || window.scrollY) window.scrollTo(0, 0); }, { passive: true });
 // on a tablet the on-screen keyboard would sit on top of the fixed total bar: hide the bar while typing
 const typingField = el => !!el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !['checkbox', 'radio', 'file', 'date', 'time', 'button'].includes(el.type)));
 document.addEventListener('focusin', e => { if (typingField(e.target)) document.body.classList.add('typing'); });
