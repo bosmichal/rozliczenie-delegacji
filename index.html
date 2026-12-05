@@ -28,10 +28,12 @@ header.top{padding-block:clamp(24px,4vw,44px) 24px}
 .band b{display:block;white-space:nowrap}
 .band span{display:block}
 .acctnote.ok{color:var(--ok);font-weight:600}
-.acctnote.bad{color:var(--warn);font-weight:600}
-input.bad{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}
+.acctnote.bad{color:var(--red-ink);font-weight:600}
+input.bad,select.bad{border-color:var(--red-ink);box-shadow:0 0 0 1px var(--red-ink)}
+.ferr,.f>span.ferr{display:block;margin-top:2px;color:var(--red-ink);font-size:14px;font-weight:600;line-height:1.35}
+.line .ferr{grid-column:1/-1;margin-top:-4px}
 input.good{border-color:var(--ok)}
-.paper .acct .badacct{color:#9a4a00;font-weight:700}
+.paper .acct .badacct{color:#b3201f;font-weight:700}
 .range{margin-top:18px;padding:12px 14px 14px;border-radius:10px;background:var(--leg);border:1px solid var(--line);container-type:inline-size}
 .range-h{font-size:14px;font-weight:800;color:var(--blue-ink);margin-bottom:8px}
 .range-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 40px;align-items:end}
@@ -58,7 +60,7 @@ h3{font-size:16px;font-weight:700;margin:20px 0 8px}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:16px;margin-bottom:16px;align-items:start}
 .row.narrow{grid-template-columns:minmax(0,14em)}
 .row.two{grid-template-columns:repeat(auto-fit,minmax(10em,1fr))}
-.f{display:grid;gap:5px}
+.f{display:grid;gap:5px;align-content:start}
 .f>span{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--label)}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--edge);border-radius:8px;padding:9px 11px;width:100%;min-height:44px}
 input:focus-visible,button:focus-visible,select:focus-visible,label.btn:focus-within{outline:2px solid var(--focus);outline-offset:1px}
@@ -111,7 +113,7 @@ button.auto:not(.on):hover{color:var(--ink);border-color:var(--ink)}
 .trip-h .tt{flex:1;font-weight:700;overflow-wrap:anywhere}
 .tn{width:30px;height:30px;flex:none;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
 .legs{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:10px}
-.leg{display:grid;gap:8px;padding:10px 12px 12px;border-radius:10px;background:var(--leg);border:1px solid var(--line)}
+.leg{display:grid;gap:8px;align-content:start;padding:10px 12px 12px;border-radius:10px;background:var(--leg);border:1px solid var(--line)}
 .leg-h{font-size:14px;font-weight:800;color:var(--blue-ink)}
 .leg .f>span,.mc .f>span{font-size:14px}
 .dt{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px}
@@ -203,13 +205,17 @@ aside.side .dock{background:var(--panel);box-shadow:0 -10px 10px -8px var(--pane
 .act{display:grid;gap:10px}
 .dock{position:sticky;bottom:0;z-index:2;background:var(--bg);padding:2px 0 10px;box-shadow:0 -10px 10px -8px var(--bg)}
 .status{min-height:1.4em;margin:0;font-size:15px;font-weight:600}
-.status.err{color:var(--warn)}
+.status.err{color:var(--red-ink)}
 .dlagain{margin:4px 0 0;font-size:15px}
 .dlagain a,.linkbtn{color:var(--blue-ink);font-weight:700}
 .linkbtn{font:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
 .warns{margin:0;padding:0;list-style:none;display:grid;gap:6px}
-.warns li{font-size:14px;padding:7px 10px 7px 12px;border-left:3px solid var(--warn);background:var(--panel);border-radius:0 6px 6px 0}
+.warns li{font-size:14px;border-left:3px solid var(--warn);background:var(--panel);border-radius:0 6px 6px 0}
+.warns li.error{border-left-color:var(--red-ink);font-weight:600}
 .warns li.info{border-left-color:var(--edge);color:var(--muted)}
+.wgo{display:block;width:100%;padding:7px 10px 7px 12px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:0 6px 6px 0}
+.wgo:hover{text-decoration:underline}
+.wgo:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .bar{display:none}
 button,a,label,select,summary{touch-action:manipulation}
 @media(pointer:coarse){.icon{width:44px;height:44px}.btn.small{min-height:44px}.afile button{width:40px;height:40px}.auto{line-height:26px}}
@@ -324,7 +330,7 @@ button,a,label,select,summary{touch-action:manipulation}
       <h2 id="h-adv">Wypłata <span class="pg">str. 2 druku</span></h2>
       <div class="row two">
         <label class="f"><span>Pobrana zaliczka</span><span class="money"><input id="adv" inputmode="decimal" placeholder="0,00"></span></label>
-        <label class="f"><span>Data złożenia rachunku</span><input id="s_date" type="date"></label>
+        <label class="f"><span>Data złożenia rachunku</span><input id="s_date" type="date" max=""></label>
       </div>
       <h3>Rachunek do wypłaty</h3>
       <div class="row" style="margin-bottom:8px">
@@ -460,7 +466,7 @@ const stored = store.get(LS_P);
 let profile = Object.assign({}, PROFILE0, stored || {});
 if (stored && stored.lastPurpose && !(stored.purposes || []).length) profile.purposes = [stored.lastPurpose];
 delete profile.stamp; delete profile.lastPurpose; delete profile.sigSender;
-let consent = !!stored, askOff = false, touched = false, acctBlocked = false;
+let consent = !!stored, askOff = false, touched = false;
 const canStore = (() => { try { localStorage.setItem('delegacje.t', '1'); localStorage.removeItem('delegacje.t'); return true; } catch (e) { return false; } })();
 try { localStorage.removeItem(LS_D); } catch (e) {}
 const hot = window.claude && window.claude.hot;
@@ -605,7 +611,7 @@ function renderTrips() {
           <div class="leg-h">${label}</div>
           <label class="f"><span>Miejscowość</span><input data-f="${fp}" value="${esc(t[fp])}" list="dlPlaces" aria-label="Przejazd ${n}: ${label.toLowerCase()}, miejscowość"></label>
           <div class="dt">
-            <label class="f"><span>Data</span><input type="date" data-f="${fd}" value="${esc(t[fd])}" min="${esc(st.dFrom || '')}" max="${esc(st.dTo || '')}" aria-label="Przejazd ${n}: data (${label.toLowerCase()})"></label>
+            <label class="f"><span>Data</span><input type="date" data-f="${fd}" value="${esc(t[fd])}" min="${esc(st.dFrom || '')}" max="${esc(st.dTo && st.dTo < todayISO() ? st.dTo : todayISO())}" aria-label="Przejazd ${n}: data (${label.toLowerCase()})"></label>
             <label class="f"><span>Godzina</span><input type="time" data-f="${ft}" value="${esc(t[ft])}" aria-label="Przejazd ${n}: godzina (${label.toLowerCase()})"></label>
           </div>
         </div>`;
@@ -699,11 +705,11 @@ function update() {
   $('#p_holder').placeholder = profile.name.trim() || 'jak imię i nazwisko';
   const ibanIn = $('#p_iban'), typing = document.activeElement === ibanIn;
   const showBad = ac.st === 'invalid' || (ac.st === 'partial' && !typing);
-  $('#ibanNote').textContent = ac.st === 'partial' && !typing ? `Niepełny numer: ${ac.msg} Rachunek w Polsce ma 26 cyfr.` : ac.msg;
-  $('#ibanNote').classList.toggle('ok', ac.st === 'valid'); $('#ibanNote').classList.toggle('bad', showBad);
-  ibanIn.classList.toggle('bad', showBad); ibanIn.classList.toggle('good', ac.st === 'valid');
-  ibanIn.setAttribute('aria-invalid', showBad ? 'true' : 'false');
-  if (acctBlocked && ac.st !== 'invalid' && ac.st !== 'partial') { acctBlocked = false; setStatus(''); }
+  const showBadNow = showBad || (pdfTried && ac.st === 'partial');
+  $('#ibanNote').textContent = ibanFlash || (ac.st === 'partial' && (!typing || pdfTried) ? `Niepełny numer: ${ac.msg} Rachunek w Polsce ma 26 cyfr.` : ac.msg);
+  $('#ibanNote').classList.toggle('ok', !ibanFlash && ac.st === 'valid'); $('#ibanNote').classList.toggle('bad', !!ibanFlash || showBadNow);
+  ibanIn.classList.toggle('bad', showBadNow); ibanIn.classList.toggle('good', ac.st === 'valid');
+  ibanIn.setAttribute('aria-invalid', showBadNow ? 'true' : 'false');
   const lbl = c.dueG < 0 ? 'Do zwrotu' : 'Do wypłaty';
   $('#dueLbl').textContent = lbl; $('#barLbl').textContent = lbl;
   $('#pvDue').textContent = money(Math.abs(c.dueG)); $('#barDue').textContent = money(Math.abs(c.dueG));
@@ -719,7 +725,14 @@ function update() {
   const places = [...new Set(st.trips.flatMap(t => [t.from, t.to]).concat(profile.home).map(s => (s || '').trim()).filter(Boolean))];
   $('#dlPlaces').innerHTML = places.map(p => `<option value="${esc(p)}">`).join('');
   $('#dlModes').innerHTML = [...new Set(MODES.concat(st.trips.map(t => (t.mode || '').trim()).filter(Boolean)))].map(p => `<option value="${esc(p)}">`).join('');
-  $('#o_to').min = st.dFrom || ''; $('#o_from').max = st.dTo || '';
+  const today = todayISO(), nowD = new Date(), nowHM = `${pad(nowD.getHours())}:${pad(nowD.getMinutes())}`;
+  const lastOk = st.dTo && st.dTo < today ? st.dTo : today;
+  $('#o_from').max = lastOk; $('#o_to').max = today; $('#o_to').min = st.dFrom || ''; $('#s_date').max = today;
+  document.querySelectorAll('#trips .trip').forEach(card => {
+    const t = st.trips.find(x => x.id === card.dataset.id); if (!t) return;
+    card.querySelectorAll('input[type=date]').forEach(i => { i.max = lastOk; i.min = st.dFrom || ''; });
+    [['d1', 't1'], ['d2', 't2']].forEach(([d, h]) => { const i = card.querySelector(`[data-f="${h}"]`); if (t[d] === today) i.max = nowHM; else i.removeAttribute('max'); });
+  });
   $('#dlPurpose').innerHTML = profile.purposes.map(p => `<option value="${esc(p)}">`).join('');
   renderConsent();
   renderWarns(c);
@@ -733,51 +746,123 @@ function renderConsent() {
   $('#consentOn').hidden = !consent;
 }
 
-function renderWarns(c) {
-  if (!touched) { $('#warns').innerHTML = ''; return; }
-  const w = [];
-  if (!profile.name.trim()) w.push('Wpisz imię i nazwisko w sekcji „Polecenie wyjazdu”.');
-  if (!profile.position.trim()) w.push('Wpisz stanowisko służbowe.');
-  if (!st.purpose.trim()) w.push('Podaj cel wyjazdu.');
-  if (!st.dFrom || !st.dTo) w.push('Wybierz daty delegacji (od – do) w sekcji „Polecenie wyjazdu”.');
-  else if (st.dTo < st.dFrom) w.push('Koniec delegacji jest wcześniej niż jej początek.');
-  if (!st.trips.length) w.push('Dodaj co najmniej jeden przejazd.');
+/* ---------- validation ----------
+   errors block the PDF and are shown right under the field; warnings and notes only go to the list.
+   Every item in the list takes the person to its field. */
+let lastIssues = [], pdfTried = false, pdfBlocked = false, ibanFlash = '';
+function collectIssues(c, strict) {
+  const out = [], today = todayISO(), now = Date.now();
+  const add = (sev, msg, el, short, noInline) => out.push({ sev, msg, el, short: short || msg, noInline });
+  const q = sel => document.querySelector(sel);
+  const te = (t, f) => document.querySelector(`.trip[data-id="${t.id}"] [data-f="${f}"]`);
+  const le = (k, x, f) => document.querySelector(`#${k} .line[data-id="${x.id}"] [data-f="${f}"]`);
+  const nf = `nie może być późniejsza niż dziś (${fmtDate(today)})`;
+  // the delegation and the settlement date: nothing later than today
+  if (st.dFrom > today) add('error', `Początek delegacji: data ${nf}.`, q('#o_from'), `Data ${nf}.`);
+  if (st.dTo > today) add('error', `Koniec delegacji: data ${nf}.`, q('#o_to'), `Data ${nf}.`);
+  else if (st.dFrom && st.dTo && st.dTo < st.dFrom) add('error', 'Koniec delegacji jest wcześniej niż jej początek.', q('#o_to'), 'Koniec nie może być wcześniej niż początek.');
+  const lastDay = [st.dTo, ...st.trips.map(t => t.d2 || t.d1)].filter(d => d && d <= today).sort().pop();
+  if (st.settleDate > today) add('error', `Data złożenia rachunku ${nf}.`, q('#s_date'), `Data ${nf}.`);
+  else if (st.settleDate && lastDay && st.settleDate < lastDay) add('error', `Rachunek można złożyć najwcześniej w dniu zakończenia podróży (${fmtDate(lastDay)}).`, q('#s_date'), `Najwcześniej ${fmtDate(lastDay)}, w dniu zakończenia podróży.`);
+  // trips: no future, arrival after departure, inside the delegation, valid amounts
   let prevEnd = null;
   st.trips.forEach((t, i) => {
-    const miss = [];
-    if (!t.from.trim()) miss.push('skąd'); if (!t.to.trim()) miss.push('dokąd');
-    if (!t.d1 || !t.t1) miss.push('data i godzina wyjazdu'); if (!t.d2 || !t.t2) miss.push('data i godzina przyjazdu');
-    if (!t.mode.trim()) miss.push('środek lokomocji');
-    if (miss.length) w.push(`Przejazd ${i + 1}: brakuje: ${miss.join(', ')}.`);
-    const g = tripCost(t);
-    if (isCar(t.mode) && !String(t.km).trim()) w.push(`Przejazd ${i + 1}: wpisz liczbę kilometrów.`);
-    else if (isCar(t.mode) && t.veh === 'own' && !parseMoney(t.rate)) w.push(`Przejazd ${i + 1}: wpisz stawkę za 1 km.`);
-    else if (Number.isNaN(g)) w.push(`Przejazd ${i + 1}: ${isCar(t.mode) ? 'niepoprawne kilometry albo stawka' : 'niepoprawna kwota'}.`);
-    else if (!g && !miss.length && !isCar(t.mode) && t.ticket !== 'bezpłatny') w.push(`Przejazd ${i + 1}: koszt 0 zł.${['train', 'bus', 'city'].includes(KIND(t.mode)) ? ' Jeśli bilet był bezpłatny, wybierz rodzaj biletu „bezpłatny”.' : ''}`);
-    if ((st.dFrom && t.d1 && t.d1 < st.dFrom) || (st.dTo && t.d2 && t.d2 > st.dTo)) w.push(`Przejazd ${i + 1}: data poza terminem delegacji.`);
-    const a = toMs(t.d1, t.t1), b = toMs(t.d2, t.t2);
-    if (a != null && b != null && b < a) w.push(`Przejazd ${i + 1}: przyjazd jest wcześniej niż wyjazd.`);
-    if (a != null && prevEnd != null && a < prevEnd) w.push(`Przejazd ${i + 1} zaczyna się przed końcem poprzedniego. Kliknij „Sortuj wg daty”.`);
+    const n = i + 1, a = toMs(t.d1, t.t1), b = toMs(t.d2, t.t2);
+    if (t.d1 > today) add('error', `Przejazd ${n}: data wyjazdu ${nf}.`, te(t, 'd1'), `Data ${nf}.`);
+    else if (a != null && a > now) add('error', `Przejazd ${n}: godzina wyjazdu jest w przyszłości.`, te(t, 't1'), 'Ta godzina jeszcze nie minęła.');
+    if (t.d2 > today) add('error', `Przejazd ${n}: data przyjazdu ${nf}.`, te(t, 'd2'), `Data ${nf}.`);
+    else if (b != null && b > now) add('error', `Przejazd ${n}: godzina przyjazdu jest w przyszłości.`, te(t, 't2'), 'Ta godzina jeszcze nie minęła.');
+    if (a != null && b != null && b < a) add('error', `Przejazd ${n}: przyjazd jest wcześniej niż wyjazd.`, te(t, t.d2 < t.d1 ? 'd2' : 't2'), 'Przyjazd nie może być wcześniej niż wyjazd.');
+    if (st.dFrom && t.d1 && t.d1 < st.dFrom) add('error', `Przejazd ${n}: wyjazd przed początkiem delegacji (${fmtDate(st.dFrom)}).`, te(t, 'd1'), `Przed początkiem delegacji (${fmtDate(st.dFrom)}).`);
+    if (st.dTo && t.d2 && t.d2 > st.dTo && t.d2 <= today) add('error', `Przejazd ${n}: przyjazd po końcu delegacji (${fmtDate(st.dTo)}).`, te(t, 'd2'), `Po końcu delegacji (${fmtDate(st.dTo)}).`);
+    if (isCar(t.mode)) {
+      const km = kmNum(t);
+      if (String(t.km).trim() && (Number.isNaN(km) || km <= 0)) add('error', `Przejazd ${n}: liczba kilometrów musi być większa od zera.`, te(t, 'km'), 'Wpisz liczbę większą od zera, np. 24.');
+      else if (!String(t.km).trim()) add(strict ? 'error' : 'warn', `Przejazd ${n}: wpisz liczbę kilometrów.`, te(t, 'km'), 'Wpisz liczbę kilometrów.');
+      if (t.veh === 'own' && String(t.rate).trim() && !(parseMoney(t.rate) > 0)) add('error', `Przejazd ${n}: niepoprawna stawka za 1 km.`, te(t, 'rate'), 'Wpisz stawkę, np. 1,15.');
+      else if (t.veh === 'own' && !String(t.rate).trim()) add(strict ? 'error' : 'warn', `Przejazd ${n}: wpisz stawkę za 1 km.`, te(t, 'rate'), 'Wpisz stawkę za 1 km.');
+    } else {
+      const g = parseMoney(t.cost);
+      if (Number.isNaN(g)) add('error', `Przejazd ${n}: niepoprawna kwota „${t.cost}”.`, te(t, 'cost'), 'Wpisz kwotę, np. 52,00.');
+      else if (!g && t.mode.trim() && t.ticket !== 'bezpłatny') add('warn', `Przejazd ${n}: koszt 0 zł.${['train', 'bus', 'city'].includes(KIND(t.mode)) ? ' Jeśli bilet był bezpłatny, wybierz rodzaj biletu „bezpłatny”.' : ''}`, te(t, 'cost'));
+    }
+    const miss = [['from', 'skąd'], ['d1', 'data wyjazdu'], ['t1', 'godzina wyjazdu'], ['to', 'dokąd'], ['d2', 'data przyjazdu'], ['t2', 'godzina przyjazdu'], ['mode', 'środek lokomocji']].filter(([f]) => !String(t[f] || '').trim());
+    if (miss.length) add('warn', `Przejazd ${n}: brakuje: ${miss.map(m => m[1]).join(', ')}.`, te(t, miss[0][0]));
+    if (a != null && prevEnd != null && a < prevEnd) add('warn', `Przejazd ${n} zaczyna się przed końcem poprzedniego. Kliknij „Sortuj wg daty”.`, te(t, 't1'));
     if (b != null) prevEnd = b;
   });
-  ['hotels', 'others'].forEach(k => st[k].forEach((x, i) => { if (Number.isNaN(parseMoney(x.amount))) w.push(`${k === 'hotels' ? 'Nocleg' : 'Wydatek'} ${i + 1}: niepoprawna kwota.`); }));
-  if (Number.isNaN(parseMoney(st.advance))) w.push('Niepoprawna kwota zaliczki.');
-  if (st.diet.on && !c.rateG) w.push('Podaj stawkę diety.');
-  const info = [];
+  if (!st.trips.length) add('warn', 'Dodaj co najmniej jeden przejazd.', q('#addTrip'));
+  ['hotels', 'others'].forEach(k => st[k].forEach((x, i) => { if (Number.isNaN(parseMoney(x.amount))) add('error', `${k === 'hotels' ? 'Nocleg' : 'Wydatek'} ${i + 1}: niepoprawna kwota „${x.amount}”.`, le(k, x, 'amount'), 'Wpisz kwotę, np. 305,70.'); }));
+  if (Number.isNaN(parseMoney(st.advance))) add('error', `Niepoprawna kwota zaliczki „${st.advance}”.`, q('#adv'), 'Wpisz kwotę, np. 200,00.');
+  if (st.diet.on && !c.rateG) add('error', 'Podaj stawkę diety.', q('#d_rate'), 'Wpisz stawkę, np. 45,00.');
+  // payout account: its own message sits under the field already
   const acc = checkAccount(profile.iban);
-  if (acc.st === 'empty') w.push('Podaj numer rachunku do wypłaty w sekcji „Wypłata”.');
-  else if (acc.st !== 'valid') w.push('Rachunek do wypłaty: ' + (acc.st === 'partial' ? 'niepełny numer. ' + acc.msg : acc.msg) + ' Bez poprawnego numeru PDF się nie utworzy.');
-  if (!profile.sigSelf) info.push('Bez wgranego podpisu wydrukuj PDF i podpisz go ręcznie.');
-  $('#warns').innerHTML = w.map(x => `<li>${esc(x)}</li>`).join('') + info.map(x => `<li class="info">${esc(x)}</li>`).join('');
+  if (acc.st === 'invalid' || (acc.st === 'partial' && (strict || document.activeElement !== q('#p_iban')))) add('error', 'Rachunek do wypłaty: ' + (acc.st === 'partial' ? 'niepełny numer. ' : '') + acc.msg, q('#p_iban'), '', true);
+  else if (acc.st === 'empty') add('warn', 'Podaj numer rachunku do wypłaty.', q('#p_iban'));
+  // missing details: the PDF still works, with dots to fill in by hand
+  if (!profile.name.trim()) add('warn', 'Wpisz imię i nazwisko.', q('#p_name'));
+  if (!profile.position.trim()) add('warn', 'Wpisz stanowisko służbowe.', q('#p_pos'));
+  if (!st.purpose.trim()) add('warn', 'Podaj cel wyjazdu.', q('#o_purpose'));
+  if (!st.dFrom || !st.dTo) add('warn', 'Wybierz termin delegacji (od – do).', q(st.dFrom ? '#o_to' : '#o_from'));
+  if (!profile.sigSelf) add('info', 'Bez podpisu wydrukuj PDF i podpisz go ręcznie.', q('[data-draw]'));
+  return out;
+}
+function renderFieldErrors(issues) {
+  document.querySelectorAll('.ferr').forEach(e => e.remove());
+  document.querySelectorAll('[data-err]').forEach(e => { e.classList.remove('bad'); e.removeAttribute('data-err'); e.removeAttribute('aria-invalid'); });
+  const seen = new Set();
+  issues.filter(x => x.sev === 'error' && x.el && !x.noInline).forEach(x => {
+    if (seen.has(x.el)) return; seen.add(x.el);
+    x.el.classList.add('bad'); x.el.setAttribute('data-err', '1'); x.el.setAttribute('aria-invalid', 'true');
+    const m = document.createElement('span'); m.className = 'ferr'; m.setAttribute('role', 'alert'); m.textContent = x.short;
+    (x.el.closest('.f') || x.el.closest('.line') || x.el.parentElement).append(m);
+  });
+}
+function goTo(el) {
+  if (!el) return;
+  el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  try { el.focus({ preventScroll: true }); } catch (e) {}
+}
+// top of the page first
+const byPage = (a, b) => a.el && b.el && a.el !== b.el ? (a.el.compareDocumentPosition(b.el) & 4 ? -1 : 1) : 0;
+let warnsHtml = '';
+function renderWarns(c) {
+  const issues = lastIssues = collectIssues(c, pdfTried);
+  renderFieldErrors(issues);
+  const rank = { error: 0, warn: 1, info: 2 };
+  const shown = issues.map((x, i) => [x, i]).filter(([x]) => touched || x.sev === 'error').sort((a, b) => rank[a[0].sev] - rank[b[0].sev] || byPage(a[0], b[0]) || a[1] - b[1]);
+  const html = shown.map(([x, i]) => `<li class="${x.sev}"><button type="button" class="wgo" data-i="${i}">${esc(x.msg)}</button></li>`).join('');
+  if (html !== warnsHtml) { warnsHtml = html; $('#warns').innerHTML = html; } // unchanged list: keep the buttons, so a click is never lost
+  if (pdfBlocked && !issues.some(x => x.sev === 'error')) { pdfBlocked = false; setStatus(''); }
 }
 
 /* ---------- input handling ---------- */
 const bindVal = (sel, fn) => $(sel).addEventListener('input', e => { fn(e.target.value, e.target); update(); });
 bindVal('#p_name', v => profile.name = v);
 bindVal('#p_pos', v => profile.position = v);
-bindVal('#p_iban', v => profile.iban = v);
 bindVal('#p_holder', v => profile.holder = v);
 bindVal('#p_bank', v => profile.bank = v);
+const ibanEl = $('#p_iban');
+ibanEl.addEventListener('input', () => {
+  const v = ibanEl.value, caret = ibanEl.selectionStart == null ? v.length : ibanEl.selectionStart;
+  const up = v.toUpperCase().replace(/^\s+/, '');
+  const pl = up.startsWith('PL') ? 'PL' : up === 'P' ? 'P' : '';
+  const body = up.slice(pl.length), junk = /[^0-9\s-]/.test(body);
+  let digits = body.replace(/\D/g, '');
+  const tooLong = digits.length > 26;
+  if (tooLong) digits = digits.slice(0, 26);
+  const next = pl === 'P' ? 'P' : pl + digits.slice(0, 2) + (digits.length > 2 ? ' ' + digits.slice(2).replace(/(.{4})/g, '$1 ').trim() : '');
+  if (next !== v) {
+    const sig = v.slice(0, caret).toUpperCase().replace(/[^0-9PL]/g, '').length;
+    ibanEl.value = next;
+    let pos = 0, seen = 0; while (pos < next.length && seen < sig) { if (/[0-9PL]/.test(next[pos])) seen++; pos++; }
+    try { ibanEl.setSelectionRange(pos, pos); } catch (e) {}
+  }
+  ibanFlash = tooLong ? 'Numer rachunku ma 26 cyfr (z „PL” na początku 28 znaków). Nadmiarowe cyfry nie zostały wpisane.'
+    : junk ? 'W numerze rachunku mogą być tylko cyfry i ewentualnie „PL” na początku. Inne znaki nie zostały wpisane.' : '';
+  profile.iban = ibanEl.value;
+  update();
+});
 $('#p_iban').addEventListener('blur', e => { const f = fmtAccount(profile.iban); if (f && checkAccount(profile.iban).st === 'valid') { profile.iban = f; e.target.value = f; } update(); });
 bindVal('#o_purpose', v => { st.purpose = v; });
 const seedTripDates = () => { const t0 = st.trips[0]; if (t0 && st.dFrom && !t0.d1) t0.d1 = st.dFrom; if (t0 && t0.d1 && !t0.d2) t0.d2 = t0.d1; rerenderTrips(); };
@@ -785,6 +870,8 @@ bindVal('#o_from', v => { st.dFrom = v; seedTripDates(); });
 bindVal('#o_to', v => { st.dTo = v; seedTripDates(); });
 $('#o_purpose').addEventListener('change', e => { const v = e.target.value.trim(); if (!v) return; profile.purposes = [v, ...profile.purposes.filter(x => x !== v)].slice(0, 6); update(); });
 document.addEventListener('input', () => { touched = true; }, true);
+$('#warns').addEventListener('mousedown', e => { if (e.target.closest('[data-i]')) e.preventDefault(); }); // keep focus in the field until the jump
+$('#warns').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b && lastIssues[+b.dataset.i]) goTo(lastIssues[+b.dataset.i].el); });
 // the page scrolls inside its columns; if the browser moves the window itself (for example to show a
 // focused field after a file dialog closes), put it back, or the content would slide off screen
 window.addEventListener('scroll', () => { if (window.scrollX || window.scrollY) window.scrollTo(0, 0); }, { passive: true });
@@ -880,7 +967,7 @@ const newBtns = [$('#newBtn2')];
 let armT = 0;
 newBtns.forEach(b => b.addEventListener('click', () => {
   if (!b.dataset.armed) { newBtns.forEach(x => { x.dataset.armed = '1'; x.textContent = 'Na pewno? Kliknij ponownie'; }); clearTimeout(armT); armT = setTimeout(disarm, 4000); return; }
-  disarm(); st = BLANK(); atts = []; touched = false; fillInputs(); update(); setStatus('Zaczynasz nowe rozliczenie. Twoje dane i podpis zostały.');
+  disarm(); st = BLANK(); atts = []; touched = false; pdfTried = false; pdfBlocked = false; ibanFlash = ''; fillInputs(); update(); setStatus('Zaczynasz nowe rozliczenie. Twoje dane i podpis zostały.');
   window.scrollTo({ top: 0, behavior: 'smooth' }); const ms = $('#mainScroll'); if (ms.scrollTo) ms.scrollTo({ top: 0, behavior: 'smooth' });
 }));
 function disarm() { newBtns.forEach(x => { delete x.dataset.armed; x.textContent = 'Nowe rozliczenie'; }); }
@@ -1224,11 +1311,12 @@ $('#dlOpen').addEventListener('click', () => {
 });
 async function onPdf() {
   const btns = [$('#pdfBtn'), $('#pdfBtn2')];
-  const acc = checkAccount(profile.iban);
-  if (acc.st === 'invalid' || acc.st === 'partial') {
-    touched = true; update();
-    setStatus('Popraw numer rachunku do wypłaty. PDF nie został utworzony.', true); acctBlocked = true;
-    const inp = $('#p_iban'); inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); inp.focus({ preventScroll: true });
+  pdfTried = true; touched = true; update();
+  const errs = lastIssues.filter(x => x.sev === 'error').sort(byPage);
+  if (errs.length) {
+    pdfBlocked = true;
+    setStatus(errs.length === 1 ? 'Popraw błąd zaznaczony w formularzu. PDF nie został utworzony.' : `Popraw błędy zaznaczone w formularzu (${errs.length}). PDF nie został utworzony.`, true);
+    goTo(errs[0].el);
     return;
   }
   btns.forEach(b => b.disabled = true);

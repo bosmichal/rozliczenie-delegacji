@@ -49,8 +49,12 @@ Dwa sposoby publikacji:
   komunikację miejscową, ryczałt noclegowy (150% diety), kilometrówka z wyborem pojazdu
   (auto do 900 cm³ 0,89 zł/km, pow. 900 cm³ 1,15 zł/km, motocykl 0,69 zł/km, motorower 0,42 zł/km lub własna stawka),
 - zaliczka, liczba dowodów, data złożenia,
-- numer rachunku do wypłaty w ramce pod rachunkiem kosztów na str. 2; walidacja: liczba cyfr (26), suma kontrolna,
-  cyfra kontrolna numeru banku, rozpoznanie banku; przy błędnym numerze PDF się nie tworzy,
+- numer rachunku do wypłaty w ramce pod rachunkiem kosztów na str. 2; w polu da się wpisać tylko cyfry (i „PL”),
+  najwyżej 26 cyfr, spacje wstawiają się same; walidacja sumy kontrolnej i cyfry kontrolnej banku, rozpoznanie banku,
+- daty: termin delegacji, przejazdy i data złożenia nie mogą być późniejsze niż dziś (przejazd też nie może mieć
+  przyszłej godziny); przyjazd nie wcześniej niż wyjazd, przejazdy w terminie delegacji,
+- błędy krytyczne (np. data w przyszłości, zła kwota, niepoprawny rachunek) blokują PDF: komunikat pojawia się
+  pod polem, a „Pobierz PDF” przenosi do pierwszego błędu; każdą pozycję z listy braków można kliknąć,
 - pieczątka organizacji wbudowana na stałe; podpis składany palcem/rysikiem/myszką albo wgrywany jako skan
   (białe tło usuwane automatycznie) – trafia też w miejsce podpisu wysyłającego, bo wypełniający jest wysyłającym,
 - numer polecenia zostaje pusty – nadaje go skarbnik; podpis pod wnioskiem o zaliczkę (str. 1) tylko gdy pobrano zaliczkę,
