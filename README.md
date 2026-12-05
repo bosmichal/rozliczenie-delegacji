@@ -68,11 +68,11 @@ je kasuje. Przejazdy, kwoty i załączniki nigdy nie są zapisywane ani wysyłan
 
 ## Pliki
 
-- `index.html` – cała aplikacja
+- `index.html` – cała aplikacja; logo, pieczątka i podpis wysyłającego są wbudowane w ten plik
 - `lib/` – pdfmake 0.2.10 (z fontem Roboto) i pdf-lib 1.17.1, licencje MIT
-- `obrazy/logo-solidarnosc.png` – napis logo z przezroczystym tłem (wbudowany też w `index.html`)
-- `obrazy/pieczatka.png` – pieczątka organizacji (wbudowana też w `index.html`)
 - `google/` – wersja dla Google Apps Script / Google Sites (`Code.gs`, `Index.html`, `zbuduj.py`)
+
+Strona ma znacznik `robots` z `noindex`, więc wyszukiwarki jej nie indeksują (ani obrazów, opisów i kopii).
 
 Dane wpisane w formularzu, podpisy i załączniki nie trafiają do repozytorium ani na serwer:
 zostają w przeglądarce użytkownika.
