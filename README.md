@@ -55,8 +55,9 @@ Dwa sposoby publikacji:
   przyszłej godziny); przyjazd nie wcześniej niż wyjazd, przejazdy w terminie delegacji,
 - błędy krytyczne (np. data w przyszłości, zła kwota, niepoprawny rachunek) blokują PDF: komunikat pojawia się
   pod polem, a „Pobierz PDF” przenosi do pierwszego błędu; każdą pozycję z listy braków można kliknąć,
-- pieczątka organizacji wbudowana na stałe; podpis składany palcem/rysikiem/myszką albo wgrywany jako skan
-  (białe tło usuwane automatycznie) – trafia też w miejsce podpisu wysyłającego, bo wypełniający jest wysyłającym,
+- pieczątka organizacji i podpis wysyłającego wbudowane na stałe: są na każdym PDF, zawsze w tym samym miejscu
+  na str. 1, jak na wzorze organizacji,
+- podpis delegowanego składany palcem/rysikiem/myszką albo wgrywany jako skan (białe tło usuwane automatycznie),
 - numer polecenia zostaje pusty – nadaje go skarbnik; podpis pod wnioskiem o zaliczkę (str. 1) tylko gdy pobrano zaliczkę,
 - plik nazywa się np. `Delegacja Jan Kowalski - Lodz 21-22 lipca 2026.pdf` (bez polskich liter, żeby żaden program nie zgubił nazwy).
 
