@@ -42,7 +42,20 @@ input.good{border-color:var(--ok)}
 .range-row .f{overflow:hidden;padding:3px;margin:-3px}
 @container (max-width:400px){.range-row{grid-template-columns:minmax(0,1fr)}.range-row::after{display:none}}
 @media(max-width:520px){.range-row{grid-template-columns:minmax(0,1fr)}.range-row::after{display:none}}
-.saved{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.combo,.f>span.combo{position:relative;display:block;font-size:inherit;font-weight:inherit;color:inherit}
+.combo input{padding-right:46px}
+.combo-btn{position:absolute;top:1px;right:1px;bottom:1px;width:44px;display:grid;place-items:center;padding:0;border:0;border-left:1px solid var(--line);border-radius:0 7px 7px 0;background:transparent;color:var(--blue-ink);cursor:pointer}
+.combo-btn svg{width:18px;height:18px;transition:transform .15s}
+.combo.open .combo-btn svg{transform:rotate(180deg)}
+.combo-btn:hover{background:color-mix(in srgb,var(--blue) 12%,transparent)}
+.combo.empty .combo-btn{display:none}
+.combo.empty input{padding-right:11px}
+.combo-list{position:absolute;z-index:40;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;max-height:min(300px,55vh);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--field);border:1px solid var(--edge);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.22)}
+.combo-list.up{top:auto;bottom:calc(100% + 4px)}
+.combo-list li{padding:10px 12px;border-radius:7px;cursor:pointer;font-size:16px;font-weight:400;line-height:1.3;color:var(--ink)}
+.combo-list li:hover{background:var(--leg)}
+.combo-list li.on{background:var(--leg);color:var(--blue-ink);font-weight:700}
+.svlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .sv{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field)}
 .sv.cur{border-color:var(--blue-ink);box-shadow:0 0 0 1px var(--blue-ink)}
 .sv-t{flex:1 1 220px;display:grid}
@@ -258,7 +271,7 @@ button,a,label,select,summary{touch-action:manipulation}
       <h2 id="h-saved">Zapisane deklaracje <span class="pg">na tym urządzeniu</span></h2>
       <p class="hint">Wybierz deklarację, żeby ją poprawić. Po ponownym pobraniu PDF zmiany zapiszą się w tym samym wpisie.</p>
       <div class="editbar" id="editBar" hidden><span id="editTxt"></span><button class="btn small" type="button" id="editClose">Zamknij edycję</button></div>
-      <ul class="saved" id="savedList"></ul>
+      <ul class="svlist" id="savedList"></ul>
     </section>
 
     <section class="panel" aria-labelledby="h-order">
@@ -267,7 +280,7 @@ button,a,label,select,summary{touch-action:manipulation}
         <label class="f"><span>Imię i nazwisko</span><input id="p_name" autocomplete="name" placeholder="np. Jan Kowalski"></label>
         <label class="f"><span>Stanowisko w NSZZ Solidarność</span><input id="p_pos" placeholder="np. Organizator związkowy"></label>
       </div>
-      <label class="f"><span>W celu</span><input id="o_purpose" list="dlPurpose" placeholder="np. organizowania związku w zakładzie X"></label>
+      <label class="f"><span>W celu</span><span class="combo"><input id="o_purpose" data-combo="purposes" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off" aria-label="W celu" placeholder="np. organizowania związku w zakładzie X"><button class="combo-btn" type="button" tabindex="-1" aria-label="Pokaż listę"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span></label>
       <div class="range" role="group" aria-labelledby="rangeH">
         <div class="range-h" id="rangeH">Termin delegacji</div>
         <div class="range-row">
@@ -395,9 +408,6 @@ button,a,label,select,summary{touch-action:manipulation}
 
 <div class="bar" id="bar"><div><small id="barLbl">Do wypłaty</small><strong id="barDue">0,00 zł</strong></div><button class="btn primary" type="button" id="pdfBtn2">Pobierz PDF</button></div>
 
-<datalist id="dlPlaces"></datalist>
-<datalist id="dlModes"></datalist>
-<datalist id="dlPurpose"></datalist>
 
 <script>
 (() => {
@@ -589,6 +599,7 @@ function compute() {
 }
 
 /* ---------- rendering ---------- */
+const CARET = '<button class="combo-btn" type="button" tabindex="-1" aria-label="Pokaż listę"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
 const svgCopy = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
 const svgDel = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const svgUp = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg>';
@@ -625,7 +636,7 @@ function renderTrips() {
     const leg = (key, label, fp, fd, ft) => `
         <div class="leg" role="group" aria-label="${label}">
           <div class="leg-h">${label}</div>
-          <label class="f"><span>Miejscowość</span><input data-f="${fp}" value="${esc(t[fp])}" list="dlPlaces" aria-label="Przejazd ${n}: ${label.toLowerCase()}, miejscowość"></label>
+          <label class="f"><span>Miejscowość</span><span class="combo"><input data-f="${fp}" value="${esc(t[fp])}" data-combo="places" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off" aria-label="Przejazd ${n}: ${label.toLowerCase()}, miejscowość">${CARET}</span></label>
           <div class="dt">
             <label class="f"><span>Data</span><input type="date" data-f="${fd}" value="${esc(t[fd])}" min="${esc(st.dFrom || '')}" max="${esc(st.dTo && st.dTo < todayISO() ? st.dTo : todayISO())}" aria-label="Przejazd ${n}: data (${label.toLowerCase()})"></label>
             <label class="f"><span>Godzina</span><input type="time" data-f="${ft}" value="${esc(t[ft])}" aria-label="Przejazd ${n}: godzina (${label.toLowerCase()})"></label>
@@ -638,7 +649,7 @@ function renderTrips() {
     <div class="legs">${leg('a', 'Wyjazd', 'from', 'd1', 't1')}${leg('b', 'Przyjazd', 'to', 'd2', 't2')}
     </div>
     <div class="mc">
-      <label class="f mode"><span>Środek lokomocji</span><input data-f="mode" value="${esc(t.mode)}" list="dlModes" placeholder="np. PKP Intercity, FlixBus, Bolt"></label>
+      <label class="f mode"><span>Środek lokomocji</span><span class="combo"><input data-f="mode" value="${esc(t.mode)}" data-combo="modes" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off" aria-label="Przejazd ${n}: środek lokomocji" placeholder="np. PKP Intercity, FlixBus, Bolt">${CARET}</span></label>
       <label class="f clsf"><span>Klasa</span><select data-f="cls"><option value="2"${t.cls !== '1' ? ' selected' : ''}>2 klasa</option><option value="1"${t.cls === '1' ? ' selected' : ''}>1 klasa</option></select></label>
       <label class="f tkf"><span>Rodzaj biletu</span><select data-f="ticket">${TICKETS.map(x => `<option value="${x}"${t.ticket === x ? ' selected' : ''}>${x}</option>`).join('')}</select></label>
       <label class="f costf"><span>Koszt</span><span class="money"><input data-f="cost" value="${esc(t.cost)}" inputmode="decimal" placeholder="0,00"></span></label>
@@ -738,10 +749,9 @@ function update() {
   $('#commuteCalc').hidden = !st.commute;
   $('#commuteCalc').textContent = `${c.days} ${form(c.days, ['doba', 'doby', 'dób'])} × 20% × ${money(c.rateG)} = ${money(c.commuteG)}`;
   $('#lumpCalc').textContent = intv(st.lump) ? `${intv(st.lump)} × ${money(c.lumpRateG)} (150% diety) = ${money(c.lumpG)}` : `Ryczałt: ${money(c.lumpRateG)} za nocleg (150% diety), tylko bez rachunku.`;
-  // datalists
-  const places = [...new Set(st.trips.flatMap(t => [t.from, t.to]).concat(profile.home).map(s => (s || '').trim()).filter(Boolean))];
-  $('#dlPlaces').innerHTML = places.map(p => `<option value="${esc(p)}">`).join('');
-  $('#dlModes').innerHTML = [...new Set(MODES.concat(st.trips.map(t => (t.mode || '').trim()).filter(Boolean)))].map(p => `<option value="${esc(p)}">`).join('');
+  // dropdown lists: hide the arrow where there is nothing to pick
+  const nOpts = {};
+  document.querySelectorAll('.combo').forEach(w => { const k = w.querySelector('input').dataset.combo; if (!(k in nOpts)) nOpts[k] = comboOpts(k).length; w.classList.toggle('empty', !nOpts[k]); });
   const today = todayISO(), nowD = new Date(), nowHM = `${pad(nowD.getHours())}:${pad(nowD.getMinutes())}`;
   const lastOk = st.dTo && st.dTo < today ? st.dTo : today;
   $('#o_from').max = lastOk; $('#o_to').max = today; $('#o_to').min = st.dFrom || ''; $('#s_date').max = today;
@@ -750,7 +760,6 @@ function update() {
     card.querySelectorAll('input[type=date]').forEach(i => { i.max = lastOk; i.min = st.dFrom || ''; });
     [['d1', 't1'], ['d2', 't2']].forEach(([d, h]) => { const i = card.querySelector(`[data-f="${h}"]`); if (t[d] === today) i.max = nowHM; else i.removeAttribute('max'); });
   });
-  $('#dlPurpose').innerHTML = profile.purposes.map(p => `<option value="${esc(p)}">`).join('');
   renderConsent();
   renderWarns(c);
   save();
@@ -1021,6 +1030,72 @@ $('#imgs').addEventListener('click', e => {
   if (e.target.closest('[data-draw]')) return openPad();
   const b = e.target.closest('[data-clear]'); if (!b) return; profile[b.closest('.imgtile').dataset.img] = null; renderImgs(); update();
 });
+
+/* ---------- dropdown lists ----------
+   Own list instead of <datalist>: a datalist shows only entries matching what is already typed
+   (so with a filled field it looked empty) and Safari shows it unreliably. Typing still filters it,
+   the arrow always shows everything, and any other text can be typed in. */
+const comboOpts = k => k === 'modes' ? [...new Set(MODES.concat(st.trips.map(t => (t.mode || '').trim()).filter(Boolean)))]
+  : k === 'places' ? [...new Set(st.trips.flatMap(t => [t.from, t.to]).concat(profile.home).map(x => (x || '').trim()).filter(Boolean))]
+  : profile.purposes.filter(Boolean);
+const combo = { inp: null, ul: null, items: [], i: -1 };
+const scrollBox = el => { for (let p = el.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowY; if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight) return p.getBoundingClientRect(); } return { top: 0, bottom: window.innerHeight }; };
+function comboOpen(inp, all) {
+  comboClose();
+  const opts = comboOpts(inp.dataset.combo), v = norm(inp.value);
+  const items = all || !v || opts.some(o => norm(o) === v) ? opts : opts.filter(o => norm(o).includes(v));
+  if (!items.length) return;
+  const ul = document.createElement('ul'); ul.className = 'combo-list'; ul.id = 'comboList'; ul.setAttribute('role', 'listbox');
+  ul.innerHTML = items.map((o, i) => `<li role="option" id="combo${i}" data-i="${i}"${v && norm(o) === v ? ' class="on" aria-selected="true"' : ''}>${esc(o)}</li>`).join('');
+  const w = inp.closest('.combo'); w.append(ul); w.classList.add('open');
+  // open upwards when there is no room below in the scrolling column
+  const r = inp.getBoundingClientRect(), b = scrollBox(inp), vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  const below = Math.min(b.bottom, vh) - r.bottom, above = r.top - Math.max(b.top, 0);
+  ul.classList.toggle('up', below < 220 && above > below);
+  Object.assign(combo, { inp, ul, items, i: items.findIndex(o => v && norm(o) === v) });
+  inp.setAttribute('aria-expanded', 'true'); inp.setAttribute('aria-controls', 'comboList');
+  if (combo.i > 0) { const li = ul.children[combo.i]; ul.scrollTop = li.offsetTop - ul.clientHeight / 2 + li.offsetHeight / 2; }
+}
+function comboClose() {
+  if (!combo.ul) return;
+  combo.ul.remove(); const w = combo.inp.closest('.combo'); if (w) w.classList.remove('open');
+  combo.inp.setAttribute('aria-expanded', 'false'); combo.inp.removeAttribute('aria-activedescendant');
+  Object.assign(combo, { inp: null, ul: null, items: [], i: -1 });
+}
+function comboPick(i) {
+  const inp = combo.inp, v = combo.items[i]; comboClose();
+  if (!inp || v == null) return;
+  inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true }));
+}
+function comboMove(d) {
+  const n = combo.items.length; if (!n) return;
+  combo.i = combo.i < 0 ? (d > 0 ? 0 : n - 1) : (combo.i + d + n) % n;
+  [...combo.ul.children].forEach((li, k) => { li.classList.toggle('on', k === combo.i); li.setAttribute('aria-selected', k === combo.i ? 'true' : 'false'); });
+  const li = combo.ul.children[combo.i], ul = combo.ul; combo.inp.setAttribute('aria-activedescendant', li.id);
+  if (li.offsetTop < ul.scrollTop) ul.scrollTop = li.offsetTop; else if (li.offsetTop + li.offsetHeight > ul.scrollTop + ul.clientHeight) ul.scrollTop = li.offsetTop + li.offsetHeight - ul.clientHeight;
+}
+document.addEventListener('mousedown', e => { if (e.target.closest('.combo-list, .combo-btn')) e.preventDefault(); });
+document.addEventListener('pointerdown', e => { if (combo.ul && !e.target.closest('.combo.open')) comboClose(); }, true);
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.combo-btn');
+  if (btn) { e.preventDefault(); const inp = btn.parentElement.querySelector('input'); if (combo.inp === inp) comboClose(); else comboOpen(inp, true); return; }
+  const li = e.target.closest('.combo-list li');
+  if (li) { e.preventDefault(); comboPick(+li.dataset.i); return; }
+  const inp = e.target.closest('input[data-combo]');
+  if (inp && combo.inp !== inp) comboOpen(inp);
+});
+document.addEventListener('input', e => { const inp = e.target; if (e.isTrusted && inp.matches && inp.matches('input[data-combo]') && document.activeElement === inp) comboOpen(inp); }, true);
+document.addEventListener('keydown', e => {
+  const inp = e.target; if (!inp.matches || !inp.matches('input[data-combo]')) return;
+  const open = combo.inp === inp;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (!open) { comboOpen(inp, true); if (combo.inp === inp && combo.i < 0) comboMove(1); } else comboMove(e.key === 'ArrowDown' ? 1 : -1);
+  } else if (e.key === 'Enter' && open && combo.i >= 0) { e.preventDefault(); comboPick(combo.i); }
+  else if (e.key === 'Escape' && open) { e.preventDefault(); comboClose(); }
+  else if (e.key === 'Tab' && open) comboClose();
+});
+document.addEventListener('focusout', e => { const inp = e.target; if (inp === combo.inp) setTimeout(() => { if (combo.inp === inp && document.activeElement !== inp) comboClose(); }, 250); });
 
 /* ---------- saved declarations ----------
    With consent, every generated declaration is kept on this device: its data in localStorage,
