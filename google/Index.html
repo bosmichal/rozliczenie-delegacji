@@ -250,7 +250,7 @@ button,a,label,select,summary{touch-action:manipulation}
       <h2 id="h-order">Polecenie wyjazdu <span class="pg">str. 1 druku</span></h2>
       <div class="row">
         <label class="f"><span>Imię i nazwisko</span><input id="p_name" autocomplete="name" placeholder="np. Jan Kowalski"></label>
-        <label class="f"><span>Stanowisko służbowe</span><input id="p_pos" placeholder="np. Organizator związkowy"></label>
+        <label class="f"><span>Stanowisko w NSZZ Solidarność</span><input id="p_pos" placeholder="np. Organizator związkowy"></label>
       </div>
       <label class="f"><span>W celu</span><input id="o_purpose" list="dlPurpose" placeholder="np. organizowania związku w zakładzie X"></label>
       <div class="range" role="group" aria-labelledby="rangeH">
@@ -802,7 +802,7 @@ function collectIssues(c, strict) {
   else if (acc.st === 'empty') add('warn', 'Podaj numer rachunku do wypłaty.', q('#p_iban'));
   // missing details: the PDF still works, with dots to fill in by hand
   if (!profile.name.trim()) add('warn', 'Wpisz imię i nazwisko.', q('#p_name'));
-  if (!profile.position.trim()) add('warn', 'Wpisz stanowisko służbowe.', q('#p_pos'));
+  if (!profile.position.trim()) add('warn', 'Wpisz stanowisko w NSZZ Solidarność.', q('#p_pos'));
   if (!st.purpose.trim()) add('warn', 'Podaj cel wyjazdu.', q('#o_purpose'));
   if (!st.dFrom || !st.dTo) add('warn', 'Wybierz termin delegacji (od – do).', q(st.dFrom ? '#o_to' : '#o_from'));
   if (!profile.sigSelf) add('info', 'Bez podpisu wydrukuj PDF i podpisz go ręcznie.', q('[data-draw]'));
@@ -1131,7 +1131,7 @@ function buildForm(c) {
     { text: 'SŁUŻBOWEGO Nr ' + dots(8), fontSize: 14, bold: true, margin: [0, 0, 0, 16] },
     { text: 'z dnia ' + fill(fmtDate(v('date')), 12), margin: [0, 0, 0, 30] },
     { text: 'dla ' + fill(P.name, 30) }, sm('(imię i nazwisko)', { margin: [0, 1, 0, 12] }),
-    { text: fill(P.position, 34) }, sm('(stanowisko służbowe)', { margin: [0, 1, 0, 12] }),
+    { text: fill(P.position, 34) }, sm('(stanowisko w NSZZ Solidarność)', { margin: [0, 1, 0, 12] }),
     { text: 'do ' + fill(v('dest'), 30), margin: [0, 0, 0, 12] },
     { text: `na czas od ${fill(fmtDate(v('from')), 10)} do ${fill(fmtDate(v('to')), 10)}`, margin: [0, 0, 0, 12] },
     { text: 'w celu ' + fill(st.purpose, 30) }
