@@ -42,6 +42,14 @@ input.good{border-color:var(--ok)}
 .range-row .f{overflow:hidden;padding:3px;margin:-3px}
 @container (max-width:400px){.range-row{grid-template-columns:minmax(0,1fr)}.range-row::after{display:none}}
 @media(max-width:520px){.range-row{grid-template-columns:minmax(0,1fr)}.range-row::after{display:none}}
+.saved{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sv{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field)}
+.sv.cur{border-color:var(--blue-ink);box-shadow:0 0 0 1px var(--blue-ink)}
+.sv-t{flex:1 1 220px;display:grid}
+.sv-t b{font-size:15px}
+.sv-t small{color:var(--muted);font-size:14px}
+.sv-b{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.editbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--leg);border:1px solid var(--blue-ink);font-weight:600}
 .autogrp{margin-top:24px}
 .autogrp h3{margin-top:18px}
 .foot{border-top:1px solid var(--line);margin-top:8px;padding-block:18px 28px;color:var(--muted);font-size:14px}
@@ -246,6 +254,13 @@ button,a,label,select,summary{touch-action:manipulation}
 <main class="wrap">
   <div class="form">
 
+    <section class="panel" id="savedPanel" aria-labelledby="h-saved" hidden>
+      <h2 id="h-saved">Zapisane deklaracje <span class="pg">na tym urządzeniu</span></h2>
+      <p class="hint">Wybierz deklarację, żeby ją poprawić. Po ponownym pobraniu PDF zmiany zapiszą się w tym samym wpisie.</p>
+      <div class="editbar" id="editBar" hidden><span id="editTxt"></span><button class="btn small" type="button" id="editClose">Zamknij edycję</button></div>
+      <ul class="saved" id="savedList"></ul>
+    </section>
+
     <section class="panel" aria-labelledby="h-order">
       <h2 id="h-order">Polecenie wyjazdu <span class="pg">str. 1 druku</span></h2>
       <div class="row">
@@ -273,11 +288,11 @@ button,a,label,select,summary{touch-action:manipulation}
       </div>
       </div>
       <div class="consent" id="consentAsk" hidden>
-        <p><b>Zapamiętać Twoje stałe dane na tym urządzeniu?</b> Przy następnym otwarciu same się wpiszą: imię i nazwisko, stanowisko, rachunek bankowy, podpis, miejscowość wyjazdu i ostatnie cele podróży. Zostają tylko w tej przeglądarce. Przejazdy, kwoty i załączniki nie są zapisywane.</p>
+        <p><b>Zapamiętać Twoje dane i deklaracje na tym urządzeniu?</b> Przy następnym otwarciu same się wpiszą: imię i nazwisko, stanowisko, rachunek bankowy, podpis, miejscowość wyjazdu i ostatnie cele podróży. Każda wygenerowana deklaracja (z załącznikami) zapisze się do późniejszej edycji. Wszystko zostaje tylko w tej przeglądarce.</p>
         <div class="btns"><button class="btn small solid" type="button" id="consentYes">Zapamiętaj na tym urządzeniu</button><button class="btn small" type="button" id="consentNo">Nie teraz</button></div>
       </div>
       <div class="consent saved" id="consentOn" hidden>
-        <p>Twoje stałe dane są zapisane na tym urządzeniu i wpiszą się same przy następnym otwarciu.</p>
+        <p>Twoje dane i wygenerowane deklaracje zapisują się na tym urządzeniu.</p>
         <button class="btn small" type="button" id="consentForget">Usuń zapisane dane</button>
       </div>
     </section>
@@ -346,7 +361,7 @@ button,a,label,select,summary{touch-action:manipulation}
 
     <section class="panel" aria-labelledby="h-att">
       <h2 id="h-att">Dowody <span class="pg">po rachunku</span></h2>
-      <p class="hint">Bilety i faktury najwygodniej dołączać od razu przy przejazdach i noclegach. Tu dodaj pozostałe dowody. Wszystkie trafią na koniec PDF; pliki zostają tylko w tej karcie i nie są nigdzie wysyłane ani zapisywane.</p>
+      <p class="hint">Bilety i faktury najwygodniej dołączać od razu przy przejazdach i noclegach. Tu dodaj pozostałe dowody. Wszystkie trafią na koniec PDF. Pliki nie są nigdzie wysyłane; zapisują się na tym urządzeniu razem z deklaracją, jeśli włączysz zapamiętywanie.</p>
       <label class="drop" id="drop"><input class="vh" type="file" id="attIn" multiple accept="application/pdf,image/png,image/jpeg,image/webp"><b>Upuść pliki tutaj lub kliknij, aby wybrać</b><small>PDF (e-bilety, faktury) oraz zdjęcia JPG/PNG</small></label>
       <div class="atts" id="atts"></div>
     </section>
@@ -389,7 +404,7 @@ button,a,label,select,summary{touch-action:manipulation}
 'use strict';
 document.documentElement.lang = 'pl';
 const $ = s => document.querySelector(s);
-const LS_P = 'delegacje.profile.v1', LS_D = 'delegacje.draft.v1';
+const LS_P = 'delegacje.profile.v1', LS_D = 'delegacje.draft.v1', LS_DECL = 'delegacje.declarations.v1';
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -743,6 +758,7 @@ function update() {
 }
 
 function renderConsent() {
+  if (typeof renderSaved === 'function') renderSaved();
   const has = ['name', 'position', 'iban', 'holder', 'bank', 'sigSelf'].some(k => profile[k] && String(profile[k]).trim());
   $('#consentAsk').hidden = !canStore || consent || askOff || !has;
   $('#consentOn').hidden = !consent;
@@ -883,16 +899,20 @@ document.addEventListener('focusin', e => { if (typingField(e.target)) document.
 document.addEventListener('focusout', () => setTimeout(() => { if (!typingField(document.activeElement)) document.body.classList.remove('typing'); }, 120));
 $('#consentYes').addEventListener('click', () => {
   consent = true;
-  if (store.set(LS_P, profile)) setStatus('Zapisano Twoje stałe dane na tym urządzeniu.');
+  if (store.set(LS_P, profile)) setStatus('Zapisano Twoje dane. Od teraz wygenerowane deklaracje też zapiszą się na tym urządzeniu.');
   else { consent = false; setStatus('Przeglądarka nie pozwoliła zapisać danych (brak miejsca albo tryb prywatny).', true); }
   update();
 });
 $('#consentNo').addEventListener('click', () => { askOff = true; update(); });
-$('#consentForget').addEventListener('click', () => {
-  consent = false; askOff = true;
-  try { localStorage.removeItem(LS_P); } catch (e) {}
-  setStatus('Usunięto zapisane dane z tego urządzenia. Formularz pamięta je tylko do zamknięcia strony.');
-  update();
+$('#consentForget').addEventListener('click', e => {
+  const b = e.currentTarget;
+  if (!b.dataset.armed && loadDecls().length) { b.dataset.armed = '1'; b.textContent = 'Na pewno? Usunie też zapisane deklaracje'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'Usuń zapisane dane'; }, 4000); return; }
+  delete b.dataset.armed; b.textContent = 'Usuń zapisane dane';
+  consent = false; askOff = true; editingId = null;
+  try { localStorage.removeItem(LS_P); localStorage.removeItem(LS_DECL); } catch (e) {}
+  idb.clear().catch(() => {});
+  setStatus('Usunięto zapisane dane i deklaracje z tego urządzenia. Formularz pamięta je tylko do zamknięcia strony.');
+  update(); renderSaved();
 });
 bindVal('#s_date', v => st.settleDate = v);
 bindVal('#adv', v => st.advance = v);
@@ -969,7 +989,7 @@ const newBtns = [$('#newBtn2')];
 let armT = 0;
 newBtns.forEach(b => b.addEventListener('click', () => {
   if (!b.dataset.armed) { newBtns.forEach(x => { x.dataset.armed = '1'; x.textContent = 'Na pewno? Kliknij ponownie'; }); clearTimeout(armT); armT = setTimeout(disarm, 4000); return; }
-  disarm(); st = BLANK(); atts = []; touched = false; pdfTried = false; pdfBlocked = false; ibanFlash = ''; fillInputs(); update(); setStatus('Zaczynasz nowe rozliczenie. Twoje dane i podpis zostały.');
+  disarm(); dropPdfLink(); st = BLANK(); atts = []; editingId = null; touched = false; pdfTried = false; pdfBlocked = false; ibanFlash = ''; fillInputs(); update(); setStatus('Zaczynasz nowe rozliczenie. Twoje dane i podpis zostały.');
   window.scrollTo({ top: 0, behavior: 'smooth' }); const ms = $('#mainScroll'); if (ms.scrollTo) ms.scrollTo({ top: 0, behavior: 'smooth' });
 }));
 function disarm() { newBtns.forEach(x => { delete x.dataset.armed; x.textContent = 'Nowe rozliczenie'; }); }
@@ -1000,6 +1020,90 @@ $('#imgs').addEventListener('change', async e => {
 $('#imgs').addEventListener('click', e => {
   if (e.target.closest('[data-draw]')) return openPad();
   const b = e.target.closest('[data-clear]'); if (!b) return; profile[b.closest('.imgtile').dataset.img] = null; renderImgs(); update();
+});
+
+/* ---------- saved declarations ----------
+   With consent, every generated declaration is kept on this device: its data in localStorage,
+   its attachments in IndexedDB (localStorage holds only ~5 MB). Nothing leaves the browser. */
+const idb = (() => {
+  let dbP = null;
+  const open = () => dbP || (dbP = new Promise((res, rej) => {
+    const r = indexedDB.open('delegacje', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('files');
+    r.onsuccess = () => res(r.result); r.onerror = () => { dbP = null; rej(r.error); };
+  }));
+  const run = (mode, fn) => open().then(db => new Promise((res, rej) => {
+    const t = db.transaction('files', mode), q = fn(t.objectStore('files'));
+    t.oncomplete = () => res(q && q.result); t.onerror = t.onabort = () => rej(t.error);
+  }));
+  return { put: (k, v) => run('readwrite', s => s.put(v, k)), get: k => run('readonly', s => s.get(k)), del: k => run('readwrite', s => s.delete(k)), clear: () => run('readwrite', s => s.clear()) };
+})();
+let editingId = null;
+const loadDecls = () => { const l = store.get(LS_DECL); return Array.isArray(l) ? l : []; };
+const whenTxt = ms => { const d = new Date(ms); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}, ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const dropFiles = metas => (metas || []).forEach(m => idb.del(m.id).catch(() => {}));
+async function rememberDeclaration(c) {
+  if (!consent) return '';
+  const list = loadDecls(), id = editingId && list.some(x => x.id === editingId) ? editingId : uid() + uid();
+  const prev = list.find(x => x.id === id);
+  let filesOk = true;
+  try { for (const a of atts) await idb.put(a.id, a.data); } catch (e) { filesOk = !atts.length; }
+  if (prev) dropFiles((prev.atts || []).filter(m => !atts.some(a => a.id === m.id)));
+  const entry = {
+    id, savedAt: Date.now(), title: [c.v('dest'), dateRange(c.v('from'), c.v('to'))].filter(Boolean).join(' · ') || 'Delegacja bez przejazdów',
+    total: c.totalG, files: orderedAtts().length, filesOk,
+    st: JSON.parse(JSON.stringify(st)), atts: atts.map(({ data, ...m }) => m)
+  };
+  let next = [entry, ...list.filter(x => x.id !== id)];
+  dropFiles(next.slice(50).flatMap(x => x.atts || [])); next = next.slice(0, 50);
+  while (!store.set(LS_DECL, next) && next.length > 1) { dropFiles(next.pop().atts); }
+  if (!loadDecls().some(x => x.id === id)) return ' Nie udało się zapisać deklaracji (brak miejsca w przeglądarce).';
+  const updated = !!prev; editingId = id; renderSaved();
+  return updated ? ' Zapisana deklaracja została zaktualizowana.' : ' Deklaracja zapisana na tym urządzeniu.';
+}
+function renderSaved() {
+  const list = consent ? loadDecls() : [];
+  if (editingId && !list.some(x => x.id === editingId)) editingId = null;
+  $('#savedPanel').hidden = !list.length;
+  const cur = list.find(x => x.id === editingId);
+  $('#editBar').hidden = !cur;
+  if (cur) $('#editTxt').textContent = 'Edytujesz: ' + cur.title;
+  $('#savedList').innerHTML = list.map(x => `<li class="sv${x.id === editingId ? ' cur' : ''}" data-id="${esc(x.id)}">
+    <div class="sv-t"><b>${esc(x.title)}</b><small>${money(x.total || 0)} · zapisano ${whenTxt(x.savedAt)}${x.files ? (x.filesOk === false ? ' · bez załączników (przeglądarka ich nie zapisała)' : ` · ${x.files} ${form(x.files, ['załącznik', 'załączniki', 'załączników'])}`) : ''}</small></div>
+    <div class="sv-b">${x.id === editingId ? '<span class="pg">edytujesz</span>' : '<button class="btn small" type="button" data-open>Edytuj</button>'}<button class="btn small" type="button" data-del>Usuń</button></div></li>`).join('');
+}
+async function openDeclaration(id) {
+  const d = loadDecls().find(x => x.id === id); if (!d) return;
+  st = Object.assign(BLANK(), JSON.parse(JSON.stringify(d.st)));
+  if (!Array.isArray(st.trips) || !st.trips.length) st.trips = BLANK().trips;
+  atts = []; let missing = 0;
+  for (const m of d.atts || []) {
+    try { const data = await idb.get(m.id); if (data != null) atts.push({ ...m, data }); else missing++; } catch (e) { missing++; }
+  }
+  dropPdfLink(); editingId = id; touched = true; pdfTried = false; pdfBlocked = false; ibanFlash = '';
+  fillInputs(); update(); renderSaved();
+  const ms = $('#mainScroll'); if (ms.scrollTo) ms.scrollTo({ top: 0, behavior: 'smooth' }); window.scrollTo(0, 0);
+  setStatus(missing ? `Wczytano deklarację do edycji. ${missing} ${form(missing, ['załącznika', 'załączników', 'załączników'])} nie udało się odczytać – dodaj je ponownie.` : 'Wczytano deklarację do edycji.', !!missing);
+}
+$('#savedList').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const id = b.closest('.sv').dataset.id;
+  if (b.hasAttribute('data-open')) {
+    // replacing a form that has entries needs a second click
+    if (touched && !b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Zastąpić formularz?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = 'Edytuj'; } }, 4000); return; }
+    openDeclaration(id);
+  }
+  if (b.hasAttribute('data-del')) {
+    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Na pewno usunąć?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = 'Usuń'; } }, 4000); return; }
+    const list = loadDecls(), gone = list.find(x => x.id === id);
+    store.set(LS_DECL, list.filter(x => x.id !== id)); if (gone) dropFiles(gone.atts);
+    if (editingId === id) editingId = null;
+    renderSaved(); setStatus('Usunięto zapisaną deklarację.');
+  }
+});
+$('#editClose').addEventListener('click', () => {
+  dropPdfLink(); editingId = null; st = BLANK(); atts = []; touched = false; pdfTried = false; pdfBlocked = false; ibanFlash = '';
+  fillInputs(); update(); renderSaved(); setStatus('Zamknięto edycję. Zaczynasz nowe rozliczenie.');
 });
 
 /* ---------- signature pad (finger, stylus, mouse) ---------- */
@@ -1293,6 +1397,8 @@ const dlP = (window.claude && typeof window.claude.use === 'function') ? window.
 
 const paint = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));
 let lastUrl = '', lastPdf = null;
+// the fallback download link belongs to the PDF of the form that was just replaced
+function dropPdfLink() { lastPdf = null; $('#dlAgain').hidden = true; }
 // Opens an empty tab in the same click and writes the PDF into it. A page embedded in a
 // sandboxed frame (e.g. Google Sites) may not download, but a tab it opens can, and it can print.
 $('#dlOpen').addEventListener('click', () => {
@@ -1332,12 +1438,13 @@ async function onPdf() {
     const blob = new Blob([r.bytes], { type: 'application/pdf' });
     const extra = r.total - r.formPages;
     const desc = `${r.formPages} str. formularza${extra ? ` + ${extra} str. dowodów` : ''}`;
+    const savedNote = consent ? await rememberDeclaration(r.c) : ' Żeby móc później edytować deklarację, włącz „Zapamiętaj na tym urządzeniu” w sekcji „Polecenie wyjazdu”.';
     const dl = await dlP;
     if (dl) {
-      try { await dl.save({ filename: name, data: r.bytes }); setStatus(`Gotowe: ${name} (${desc}).`); }
+      try { await dl.save({ filename: name, data: r.bytes }); setStatus(`Gotowe: ${name} (${desc}).${savedNote}`); }
       catch (e) {
         const code = e && e.code;
-        if (code === 'declined') setStatus('Zapis anulowany.');
+        if (code === 'declined') setStatus('Zapis pliku anulowany.' + savedNote);
         else if (code === 'rate_limited') setStatus('Poprzednie okno zapisu jest jeszcze otwarte. Spróbuj za chwilę.', true);
         else if (code === 'host_unavailable') setStatus('Ta aplikacja Claude nie zapisuje plików. Otwórz stronę w przeglądarce na komputerze.', true);
         else setStatus('Nie udało się zapisać pliku (' + (code || 'błąd') + ').', true);
@@ -1349,7 +1456,7 @@ async function onPdf() {
       const u = lastUrl = URL.createObjectURL(new File([blob], name, { type: 'application/pdf' })), a = document.createElement('a');
       a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
       const l = $('#dlLink'); l.href = u; l.download = name; l.textContent = 'pobierz „' + name + '”'; lastPdf = { bytes: r.bytes, name }; $('#dlAgain').hidden = false;
-      setStatus(`PDF gotowy: ${name} (${desc}).`);
+      setStatus(`PDF gotowy: ${name} (${desc}).${savedNote}`);
     }
   } catch (e) {
     setStatus(e && e.message && !/^lib$/.test(e.message) && !/^https?:|^lib\//.test(e.message) ? e.message : 'Nie udało się wczytać generatora PDF. Sprawdź połączenie z internetem i spróbuj ponownie.', true);

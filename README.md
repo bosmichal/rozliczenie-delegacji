@@ -61,10 +61,21 @@ Dwa sposoby publikacji:
 - numer polecenia zostaje pusty – nadaje go skarbnik; podpis pod wnioskiem o zaliczkę (str. 1) tylko gdy pobrano zaliczkę,
 - plik nazywa się np. `Delegacja Jan Kowalski - Lodz 21-22 lipca 2026.pdf` (bez polskich liter, żeby żaden program nie zgubił nazwy).
 
-Każde otwarcie to pusty formularz. Stałe dane (imię i nazwisko, stanowisko, rachunek bankowy,
-podpis, miejscowość wyjazdu, ostatnie cele podróży) zapisują się tylko po kliknięciu
-„Zapamiętaj na tym urządzeniu” i tylko w tej przeglądarce (localStorage); „Usuń zapisane dane”
-je kasuje. Przejazdy, kwoty i załączniki nigdy nie są zapisywane ani wysyłane.
+Każde otwarcie to pusty formularz. Po kliknięciu „Zapamiętaj na tym urządzeniu” aplikacja
+zapisuje w tej przeglądarce:
+
+- stałe dane (imię i nazwisko, stanowisko, rachunek bankowy, podpis, miejscowość wyjazdu,
+  ostatnie cele podróży) – w localStorage,
+- każdą wygenerowaną deklarację – dane w localStorage, załączniki w IndexedDB (do 50 ostatnich).
+
+Zapisane deklaracje są na liście „Zapisane deklaracje” na górze formularza: „Edytuj” wczytuje
+deklarację razem z załącznikami, a ponowne pobranie PDF aktualizuje ten sam wpis. „Usuń”
+kasuje jedną deklarację, „Usuń zapisane dane” – wszystko. Bez zgody nic nie jest zapisywane,
+a dane nigdy nie są nigdzie wysyłane.
+
+Safari (także na iPadzie) może samo usunąć dane strony, jeśli nie była otwierana przez 7 dni;
+strona dodana do ekranu początkowego nie podlega temu limitowi. W Google Sites/Apps Script
+przeglądarka może przechowywać dane osobno dla osadzonej strony.
 
 ## Pliki
 
